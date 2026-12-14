@@ -1,0 +1,296 @@
+---
+import { withBase } from '../lib/site';
+
+const media = withBase('/brand-film/');
+const poster = media + 'poster.webp';
+const film = media + 'film.mp4';
+---
+
+<section class="film" aria-labelledby="film-title">
+  <img class="film__still" src={poster} alt="" width="1920" height="1080" decoding="async" />
+  <video class="film__preview" muted autoplay loop playsinline preload="none" aria-hidden="true">
+    <source data-src={media + 'teaser.webm'} type="video/webm" />
+    <source data-src={media + 'teaser.mp4'} type="video/mp4" />
+  </video>
+  <div class="film__copy">
+    <h2 id="film-title" lang="en">A WORLD<br /> BETWEEN PAGES</h2>
+    <p lang="en">Somewhere between curiosity and imagination, a world begins.</p>
+    <a class="film__play" href={film} aria-haspopup="dialog" aria-controls="film-player">
+      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="21" fill="none" stroke="currentColor" />
+        <path d="M18 14.5 30 22 18 29.5Z" fill="currentColor" />
+      </svg>
+      观看全片 <span>01:00</span>
+    </a>
+  </div>
+  <button class="film__toggle" type="button" hidden aria-label="暂停预告片" title="暂停预告片">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path class="pause" d="M3 2h3v12H3zM10 2h3v12h-3z" />
+      <path class="resume" d="M4 1 15 8 4 15Z" />
+    </svg>
+  </button>
+</section>
+
+<dialog id="film-player" aria-label="播放短片 A World Between Pages">
+  <header>
+    <span lang="en">A WORLD BETWEEN PAGES</span>
+    <button type="button" aria-label="关闭播放器">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M3 3l14 14M3 17 17 3" fill="none" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+    </button>
+  </header>
+  <video controls playsinline preload="none" poster={poster} aria-label="SlantedBookshelf 品牌短片">
+    <track kind="captions" label="简体中文" srclang="zh-CN" data-src={media + 'zh-CN.vtt'} default />
+  </video>
+  <div class="film-error" hidden>
+    <img src={poster} alt="" />
+    <p role="alert">暂时无法播放，请稍后重试。</p>
+  </div>
+</dialog>
+
+<script>
+  const preview = document.querySelector<HTMLVideoElement>('.film__preview')!;
+  const toggle = document.querySelector<HTMLButtonElement>('.film__toggle')!;
+  const play = document.querySelector<HTMLAnchorElement>('.film__play')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#film-player')!;
+  const player = dialog.querySelector('video')!;
+  const captions = player.querySelector('track')!;
+  const error = dialog.querySelector<HTMLElement>('.film-error')!;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let inView = false;
+  let paused = false;
+
+  function syncPreview() {
+    if (!inView || document.hidden || dialog.open || reducedMotion.matches || paused) {
+      preview.pause();
+      return;
+    }
+    if (!preview.querySelector('source[src]')) {
+      preview.querySelectorAll('source').forEach(source => source.src = source.dataset.src!);
+      preview.load();
+    }
+    // Low-power mode may decline autoplay. Keep the poster visible until playback starts.
+    preview.play().catch(() => {});
+  }
+
+  preview.addEventListener('playing', () => {
+    preview.classList.add('is-playing');
+    toggle.hidden = false;
+  });
+  preview.addEventListener('error', () => {
+    preview.classList.remove('is-playing');
+    toggle.hidden = true;
+  });
+  toggle.addEventListener('click', () => {
+    paused = !paused;
+    toggle.classList.toggle('is-paused', paused);
+    toggle.title = paused ? '继续播放预告片' : '暂停预告片';
+    toggle.setAttribute('aria-label', toggle.title);
+    syncPreview();
+  });
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    syncPreview();
+  }).observe(preview);
+  reducedMotion.addEventListener('change', syncPreview);
+  document.addEventListener('visibilitychange', syncPreview);
+
+  // The link also opens the MP4 without JavaScript or native dialog support.
+  play.addEventListener('click', event => {
+    if (!dialog.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    player.hidden = false;
+    error.hidden = true;
+    dialog.showModal();
+    syncPreview();
+    captions.src = captions.dataset.src!;
+    player.src = play.href;
+    player.focus();
+    player.play().catch(() => {}); // Native controls remain available if playback needs a second tap.
+  });
+  player.addEventListener('error', () => {
+    if (!dialog.open) return;
+    player.hidden = true;
+    error.hidden = false;
+    dialog.querySelector('button')!.focus();
+  });
+  dialog.querySelector('button')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    player.pause();
+    player.removeAttribute('src');
+    captions.removeAttribute('src');
+    player.load();
+    syncPreview();
+  });
+</script>
+
+<style>
+  .film {
+    container-type: inline-size;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: #19150f;
+    color: #fff5df;
+  }
+
+  .film__still,
+  .film__preview {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: -1;
+    width: 88%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .film__preview { opacity: 0; }
+  .film__preview.is-playing { opacity: 1; }
+  .film [hidden], dialog [hidden] { display: none; }
+
+  .film__copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: clamp(288px, 34cqi, 360px);
+    padding: 32px 5%;
+    background: linear-gradient(90deg, #19150f 12%, rgb(23 17 11 / 78%) 35%, transparent 83%);
+  }
+
+  h2 {
+    margin: 0;
+    font: 400 clamp(1.4rem, 4.9cqi, 3.35rem)/1.07 Georgia, 'Times New Roman', serif;
+    letter-spacing: .035em;
+  }
+
+  .film__copy p {
+    max-width: 37ch;
+    margin: 12px 0 0;
+    color: #f0dabc;
+    font: italic clamp(.95rem, 1.65cqi, 1.16rem)/1.4 Georgia, 'Times New Roman', serif;
+    text-wrap: balance;
+  }
+
+  .film__play {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 26px;
+    font-size: .88rem;
+    letter-spacing: .08em;
+  }
+
+  .film__play::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .film__play span {
+    border-left: 1px solid rgb(255 245 223 / 44%);
+    padding-left: 12px;
+    font: .8rem var(--mono);
+    color: #f0dabc;
+  }
+
+  .film__play:hover { color: #fff5df; text-decoration: none; }
+  .film__play svg { border-radius: 50%; transition: color .2s, background .2s; }
+  .film__play:is(:hover, :focus-visible) svg { color: #19150f; background: #fff5df; }
+  .film :focus-visible, dialog :focus-visible { outline-color: #fff5df; outline-offset: 4px; }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+  }
+
+  .film__toggle {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    border-radius: 50%;
+    background: rgb(15 12 8 / 55%);
+  }
+
+  .film__toggle:hover { background: rgb(15 12 8 / 80%); }
+  .film__toggle.is-paused .pause, .film__toggle:not(.is-paused) .resume { display: none; }
+
+  :global(html:has(#film-player[open])) { overflow: hidden; }
+  dialog {
+    width: min(1200px, 96vw, calc((100dvh - 72px) * 16 / 9));
+    max-width: none;
+    max-height: 100dvh;
+    padding: 0;
+    border: 0;
+    color: #fff5df;
+    background: #110f0c;
+    border-radius: var(--radius);
+  }
+
+  dialog::backdrop { background: rgb(6 6 5 / 90%); }
+  dialog header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 6px 4px 18px;
+    font: .75rem Georgia, 'Times New Roman', serif;
+    letter-spacing: .14em;
+  }
+
+  dialog video, .film-error img { display: block; width: 100%; aspect-ratio: 16 / 9; }
+  dialog video:focus-visible, dialog button:focus-visible { outline-offset: -3px; }
+  .film-error { position: relative; }
+  .film-error p {
+    position: absolute;
+    inset: auto 0 0;
+    margin: 0;
+    padding: 12px;
+    text-align: center;
+    background: rgb(15 12 8 / 80%);
+  }
+
+  /* The mobile chat wrapper spans the viewport. Only its visible controls should
+     intercept taps on this page, including when they line up with Play. */
+  @media (max-width: 620px) {
+    :global(body:has(#film-player) .ai-chat) { pointer-events: none; }
+    :global(body:has(#film-player) .ai-chat > *) { pointer-events: auto; }
+  }
+
+  @container (max-width: 600px) {
+    .film__copy {
+      min-height: max(198px, 56.25cqi);
+      padding: 24px 6%;
+      background: linear-gradient(10deg, rgb(12 9 6 / 92%), rgb(12 9 6 / 54%) 64%, transparent);
+      justify-content: flex-end;
+    }
+    .film__preview, .film__still { width: 100%; object-position: 67% center; }
+    h2 { font-size: clamp(1.28rem, 6.8cqi, 2.15rem); }
+    .film__copy p { display: none; }
+    /* Leave the lower left corner free for the floating chat launcher. */
+    .film__play { align-self: flex-end; margin-top: 18px; gap: 9px; }
+    .film__play span { padding-left: 9px; }
+    .film__toggle { top: 8px; right: 8px; }
+  }
+
+  @container (max-width: 330px) {
+    .film__play span { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .film__preview, .film__toggle { display: none; }
+    .film__play svg { transition: none; }
+  }
+</style>
