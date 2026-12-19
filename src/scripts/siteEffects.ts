@@ -40,7 +40,6 @@ function initInteractiveSurfaces() {
     '.post-card',
     '.work-item',
     '.category-card',
-    '.latest-entry',
     '.filter-block > div',
     '.about-grid > div',
     '.post-nav a',

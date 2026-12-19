@@ -1,0 +1,119 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { archiveCategories } from '../lib/archiveCategories';
+import { formatDate, getPostSlug, withBase } from '../lib/site';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+  recent?: boolean;
+}
+
+const { posts, recent = false } = Astro.props;
+---
+
+<section class="post-directory" aria-label={recent ? '近期文章' : '文章列表'}>
+  {recent && (
+    <header>
+      <h2>近期文章</h2>
+      <a href={withBase('/blog/')} aria-label="查看更多文章">更多 →</a>
+    </header>
+  )}
+  <ol aria-live={recent ? undefined : 'polite'}>
+    {posts.map(({ id, data }) => (
+      <li data-categories={recent ? undefined : JSON.stringify(archiveCategories(data))}>
+        <a class="post-title" href={withBase(`/posts/${getPostSlug(id)}/`)}>{data.title}</a>
+        <a class="post-category" href={withBase(`/categories/${encodeURIComponent(data.category)}/`)}>
+          {data.category}
+        </a>
+        <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+      </li>
+    ))}
+  </ol>
+  {!recent && <p class="archive__empty" role="status" hidden={posts.length > 0}>这个分类暂时没有文章。</p>}
+</section>
+
+<style>
+  .post-directory {
+    container-type: inline-size;
+    padding-inline: clamp(14px, 3vw, 22px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 17px 0 13px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  header a, time {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 84px 88px;
+    align-items: center;
+    gap: 5px 16px;
+    min-height: 54px;
+    padding-block: 9px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  li:not([hidden]) ~ li {
+    border-top: 1px solid color-mix(in srgb, var(--border) 68%, var(--surface));
+  }
+
+  .post-title {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .post-category {
+    color: var(--accent);
+    font-size: 13px;
+  }
+
+  li a {
+    display: flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 24px;
+  }
+
+  time {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  @container (max-width: 560px) {
+    li {
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding-block: 11px;
+    }
+
+    .post-title {
+      grid-column: 1 / -1;
+      text-wrap: pretty;
+    }
+  }
+</style>

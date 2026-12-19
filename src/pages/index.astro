@@ -1,22 +1,16 @@
 ---
 import { getCollection } from 'astro:content';
-import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AnimatedProfileCard from '../components/AnimatedProfileCard.astro';
 import BrandFilm from '../components/BrandFilm.astro';
 import CascadeText from '../components/CascadeText.astro';
 import KineticPhotoStack from '../components/KineticPhotoStack.astro';
-import PostCard from '../components/PostCard.astro';
+import PostList from '../components/PostList.astro';
 import { vibeWorks } from '../data/profile';
-import { SITE, daysSince, estimateReadingTime, formatDate, getPostSlug, withBase } from '../lib/site';
-import jevCover from '../content/posts/what-is-jev-pics/jev-system-one-cover.jpeg';
+import { SITE, daysSince, formatDate, withBase } from '../lib/site';
 
 const posts = (await getCollection('posts', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
-const latestPost = posts[0];
-const latestPostSlug = latestPost ? getPostSlug(latestPost.id) : '';
-const latestPostHref = latestPost ? withBase(`/posts/${latestPostSlug}/`) : '';
-const latestPostCover = latestPostSlug === 'what-is-jev' ? jevCover : undefined;
 const lastUpdated = posts[0]?.data.updatedDate ?? posts[0]?.data.pubDate;
 const categoryCounts = posts.reduce<Record<string, number>>((acc, post) => {
   acc[post.data.category] = (acc[post.data.category] ?? 0) + 1;
@@ -58,40 +52,7 @@ const runningDays = daysSince(SITE.startDate);
     <main class="content-main">
       <BrandFilm />
 
-      {latestPost && (
-        <section class="panel latest-panel" aria-label="最近更新">
-          <div class="panel__header">
-            <h2>最近更新</h2>
-            <a href={latestPostHref}>打开</a>
-          </div>
-          <article class:list={['latest-entry', { 'latest-entry--with-cover': latestPostCover }]}>
-            <div class="latest-entry__body">
-              <h3>
-                <a href={latestPostHref}>{latestPost.data.title}</a>
-              </h3>
-              <p>{latestPost.data.description}</p>
-              <div class="post-card__meta">
-                <time class="post-card__date" datetime={latestPost.data.pubDate.toISOString()}>{formatDate(latestPost.data.pubDate)}</time>
-                <span>{latestPost.data.category}</span>
-                <span>{estimateReadingTime(latestPost.body ?? latestPost.data.description)} 分钟</span>
-                {latestPost.data.tags.slice(0, 4).map((tag) => (
-                  <a href={withBase(`/tags/${encodeURIComponent(tag)}/`)}>#{tag}</a>
-                ))}
-              </div>
-            </div>
-            {latestPostCover && (
-              <a class="latest-entry__cover" href={latestPostHref} aria-label={`阅读《${latestPost.data.title}》`}>
-                <Image
-                  src={latestPostCover}
-                  alt="Jev System One 模型封面插图"
-                  width={360}
-                  height={203}
-                />
-              </a>
-            )}
-          </article>
-        </section>
-      )}
+      {posts.length > 0 && <PostList posts={posts.slice(0, 8)} recent />}
 
       <section class="panel works-panel" aria-label="vibe coding作品">
         <div class="panel__header">
@@ -121,16 +82,6 @@ const runningDays = daysSince(SITE.startDate);
               </div>
             </article>
           ))}
-        </div>
-      </section>
-
-      <section class="panel articles-panel" aria-label="近期文章">
-        <div class="panel__header">
-          <h2>近期文章</h2>
-          <a href={withBase('/blog/')} aria-label="查看更多文章">更多 →</a>
-        </div>
-        <div class="post-list post-list--dense">
-          {posts.slice(1, 6).map((post) => <PostCard post={post} />)}
         </div>
       </section>
     </main>

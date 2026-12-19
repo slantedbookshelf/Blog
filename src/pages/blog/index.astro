@@ -1,8 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
+import PostList from '../../components/PostList.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { formatDate, getPostSlug, withBase } from '../../lib/site';
-import { ARCHIVE_CATEGORIES, archiveCategories } from '../../lib/archiveCategories';
+import { ARCHIVE_CATEGORIES } from '../../lib/archiveCategories';
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
 ---
 <BaseLayout title="文章" wide>
@@ -16,21 +16,12 @@ const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort((a,
       <button type="button" class="archive__pill is-active" data-filter="all" aria-pressed="true">全部文章 <span>{posts.length}</span></button>
       {ARCHIVE_CATEGORIES.map((category) => <button type="button" class="archive__pill" data-filter={category} aria-pressed="false">{category}</button>)}
     </nav>
-    <div class="archive__list" aria-live="polite">
-      {posts.map((post) => <article class="archive__item" data-categories={JSON.stringify(archiveCategories(post.data))}>
-        <div class="archive__copy">
-          <div class="archive__meta"><time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><span aria-hidden="true"> / </span><span>{archiveCategories(post.data).join(' · ')}</span></div>
-          <h2><a href={withBase(`/posts/${getPostSlug(post.id)}/`)}>{post.data.title}</a></h2>
-          <p>{post.data.description}</p>
-        </div><span class="archive__arrow" aria-hidden="true">↗</span>
-      </article>)}
-      <p class="archive__empty" hidden>这个分类暂时没有文章。</p>
-    </div>
+    <PostList posts={posts} />
   </div>
 </BaseLayout>
 <script>
   const buttons = document.querySelectorAll<HTMLButtonElement>('.archive__pill');
-  const items = document.querySelectorAll<HTMLElement>('.archive__item');
+  const items = document.querySelectorAll<HTMLElement>('.post-directory [data-categories]');
   const empty = document.querySelector<HTMLElement>('.archive__empty');
   buttons.forEach((button) => button.addEventListener('click', () => {
     const selected = button.dataset.filter;
