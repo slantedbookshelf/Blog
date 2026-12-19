@@ -52,8 +52,6 @@ const runningDays = daysSince(SITE.startDate);
     <main class="content-main">
       <BrandFilm />
 
-      {posts.length > 0 && <PostList posts={posts.slice(0, 8)} recent />}
-
       <section class="panel works-panel" aria-label="vibe coding作品">
         <div class="panel__header">
           <h2>vibe coding作品</h2>
@@ -84,6 +82,8 @@ const runningDays = daysSince(SITE.startDate);
           ))}
         </div>
       </section>
+
+      {posts.length > 0 && <PostList posts={posts.slice(0, 8)} recent />}
     </main>
 
     <aside class="content-sidebar" aria-label="站点侧栏">
