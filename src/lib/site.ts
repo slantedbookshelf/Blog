@@ -24,6 +24,10 @@ export function withBase(path = '/') {
   return `${normalizedBase}${normalizedPath}`;
 }
 
+export function projectUrl(slug: string) {
+  return withBase(`/projects/${slug}/`);
+}
+
 export function formatDate(date: Date) {
   return new Intl.DateTimeFormat('zh-CN', {
     year: 'numeric',

@@ -1,14 +1,50 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { vibeWorks } from '../data/profile';
+import { vibeWorks } from '../data/projects';
+import { projectUrl, withBase } from '../lib/site';
 ---
-<BaseLayout title="项目" wide>
+<BaseLayout title="项目" description="记录做过的探索、工具与小作品。">
   <div class="archive">
-    <header class="archive__header"><p class="eyebrow">项目 / PROJECTS</p><h1>项目</h1><p>记录做过的探索、工具与小作品。</p></header>
+    <header class="archive__header">
+      <p class="eyebrow">项目 / PROJECTS</p>
+      <h1>项目</h1>
+      <p>记录做过的探索、工具与小作品。</p>
+    </header>
     <div class="archive__list">
-      {vibeWorks.map((project) => <article class="archive__item">
-        <div class="archive__copy"><div class="archive__meta">{project.status} / {project.stack.join(' · ')}</div><h2><a href={project.href} target="_blank" rel="noopener noreferrer">{project.title}</a></h2><p>{project.description}</p></div><span class="archive__arrow" aria-hidden="true">↗</span>
-      </article>)}
+      {vibeWorks.map(({ slug, preview, title, description, stack, status, details }, index) => (
+        <a class="archive__item" href={projectUrl(slug)}>
+          <img class:list={{ sticker: details.layout === 'stickers' }}
+            src={withBase(preview.src)} width={preview.width} height={preview.height}
+            alt="" loading={index < 2 ? 'eager' : 'lazy'} decoding="async" />
+          <div class="archive__copy">
+            <div class="archive__meta">{status} / {stack.join(' · ')}</div>
+            <h2>{title}</h2>
+            <p>{description}</p>
+          </div>
+          <span class="archive__arrow" aria-hidden="true">→</span>
+        </a>
+      ))}
     </div>
   </div>
 </BaseLayout>
+
+<style>
+  .archive__item { display: grid; grid-template-columns: 23% 1fr auto; }
+  .archive__item:hover { text-decoration: none; }
+  .archive__item:hover .archive__arrow { transform: translateX(3px); }
+  .archive__item:focus-visible { outline-offset: 5px; }
+  .archive__item img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: calc(var(--radius) * 2);
+    background: var(--surface-soft);
+  }
+  .archive__item img.sticker { object-fit: scale-down; background: #fafafa; }
+  @media (max-width: 640px) {
+    .archive__item { grid-template-columns: 1fr auto; gap: 16px; padding: 22px 0; }
+    .archive__item img { grid-column: 1 / -1; aspect-ratio: 2 / 1; }
+    .archive__item p { -webkit-line-clamp: unset; }
+  }
+</style>

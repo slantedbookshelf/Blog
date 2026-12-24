@@ -834,7 +834,7 @@ button:active,
 }
 
 .work-item__stack span,
-.repo-link {
+.work-item__link {
   display: inline-flex;
   align-items: center;
   min-height: 22px;
@@ -851,14 +851,14 @@ button:active,
   background: var(--surface-soft);
 }
 
-.repo-link {
+.work-item__link {
   flex: 0 0 auto;
   border-color: color-mix(in srgb, var(--accent), var(--border) 55%);
   color: var(--accent);
   font-weight: 700;
 }
 
-.repo-link:hover {
+.work-item:hover .work-item__link {
   background: var(--accent-soft);
   text-decoration: none;
 }

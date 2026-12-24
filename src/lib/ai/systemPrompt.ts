@@ -63,7 +63,7 @@ ${formatList(profile.experience)}
 
 项目：
 ${profile.projects.map((project) => `- ${project.title} (${project.name})
-  链接：${project.href}
+  ${project.url ? `作品介绍：${project.url}\n  ` : ''}GitHub：${project.href}
   简介：${project.description}
   技术：${project.stack.join(', ')}
   状态：${project.status ?? '未标注'}`).join('\n')}

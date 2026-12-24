@@ -6,8 +6,8 @@ import BrandFilm from '../components/BrandFilm.astro';
 import CascadeText from '../components/CascadeText.astro';
 import KineticPhotoStack from '../components/KineticPhotoStack.astro';
 import PostList from '../components/PostList.astro';
-import { vibeWorks } from '../data/profile';
-import { SITE, daysSince, formatDate, withBase } from '../lib/site';
+import { vibeWorks } from '../data/projects';
+import { SITE, daysSince, formatDate, projectUrl, withBase } from '../lib/site';
 
 const posts = (await getCollection('posts', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
@@ -59,26 +59,22 @@ const runningDays = daysSince(SITE.startDate);
         </div>
         <div class="works-list">
           {vibeWorks.map((work) => (
-            <article class:list={['work-item', { 'work-item--preview': work.preview }]}>
-              {work.preview && (
-                <img class="work-item__preview" src={withBase(work.preview.src)} alt={work.preview.alt}
-                  style={{ objectPosition: work.preview.position ?? 'center' }}
-                  width="960" height="640" loading="lazy" decoding="async" />
-              )}
+            <a class="work-item work-item--preview" href={projectUrl(work.slug)} aria-label={`查看${work.title}项目介绍`}>
+              <img class:list={['work-item__preview', { sticker: work.details.layout === 'stickers' }]}
+                src={withBase(work.preview.src)} alt=""
+                width={work.preview.width} height={work.preview.height} loading="lazy" decoding="async" />
               <div class="work-item__body">
                 <p class="work-item__name">{work.name}</p>
-                <h3>
-                  <a href={work.href} target="_blank" rel="noreferrer">{work.title}</a>
-                </h3>
+                <h3>{work.title}</h3>
                 <p>{work.description}</p>
               </div>
               <div class="work-item__footer">
                 <div class="work-item__stack" aria-label={`${work.title} 技术栈`}>
                   {work.stack.map((item) => <span>{item}</span>)}
                 </div>
-                <a class="repo-link" href={work.href} target="_blank" rel="noreferrer">GitHub</a>
+                <span class="work-item__link">查看作品 →</span>
               </div>
-            </article>
+            </a>
           ))}
         </div>
       </section>
@@ -131,6 +127,12 @@ const runningDays = daysSince(SITE.startDate);
     z-index: -2;
   }
 
+  .work-item__preview.sticker {
+    object-fit: scale-down;
+    object-position: 84% center;
+    background: #fafafa;
+  }
+
   .work-item--preview::after {
     content: '';
     position: absolute;
@@ -140,7 +142,7 @@ const runningDays = daysSince(SITE.startDate);
     background: linear-gradient(90deg,
       var(--surface) 0%, var(--surface) 38%,
       color-mix(in srgb, var(--surface) 97%, transparent) 49%,
-      color-mix(in srgb, var(--surface) 75%, transparent) 61%,
+      color-mix(in srgb, var(--surface) 89%, transparent) 62%,
       color-mix(in srgb, var(--surface) 20%, transparent) 78%,
       transparent 100%);
   }
@@ -150,7 +152,8 @@ const runningDays = daysSince(SITE.startDate);
   .work-item--preview p:not(.work-item__name) { -webkit-line-clamp: unset; }
   .work-item--preview .work-item__footer { position: relative; }
   .work-item--preview .work-item__stack { max-width: 70%; }
-  .work-item--preview .repo-link { background: var(--surface); }
+  .work-item:hover { text-decoration: none; }
+  .work-item__link { background: var(--surface); white-space: nowrap; }
 
   @media (prefers-reduced-motion: no-preference) {
     .work-item__preview { transition: transform 350ms ease; }

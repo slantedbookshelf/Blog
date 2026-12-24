@@ -14,10 +14,12 @@ export interface ChatResponseBody {
 }
 
 export interface BlogProject {
+  slug: string;
   name: string;
   title: string;
   description: string;
   href: string;
+  url?: string;
   stack: string[];
   status?: string;
   preview?: { src: string; alt: string; position?: string };

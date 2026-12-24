@@ -1,0 +1,215 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { vibeWorks } from '../../data/projects';
+import { projectUrl, withBase } from '../../lib/site';
+
+export function getStaticPaths() {
+  return vibeWorks.map(({ slug }, index) => ({ params: { slug }, props: { index } }));
+}
+
+interface Props { index: number }
+
+const { index } = Astro.props;
+const { title, description, stack, status, href, details } = vibeWorks[index];
+const { platform, action, sourceNote, figures, layout, story, implementation } = details;
+const count = vibeWorks.length;
+const previous = vibeWorks[(index + count - 1) % count];
+const next = vibeWorks[(index + 1) % count];
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="project">
+    <header>
+      <div class="topline">
+        <a href={withBase('/projects/')}>← 返回作品集</a>
+        <span>{String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
+      </div>
+      <div class="title">
+        <h1>{title}</h1>
+        <span>{status}</span>
+      </div>
+      <p class="intro">{description}</p>
+      <dl>
+        <dt>平台</dt>
+        <dd>{platform}</dd>
+        <dt>技术栈</dt>
+        <dd>{stack.join(' · ')}</dd>
+      </dl>
+      <div class="actions">
+        {action && <a class="primary" href={action.href} target="_blank" rel="noopener noreferrer">
+          {action.label} <span aria-hidden="true">↗</span>
+        </a>}
+        <a class:list={{ primary: !action && !sourceNote }} href={href} target="_blank" rel="noopener noreferrer">
+          GitHub {sourceNote ? '仓库' : '源码'} <span aria-hidden="true">↗</span>
+        </a>
+        {sourceNote && <small>{sourceNote}</small>}
+      </div>
+    </header>
+
+    <div class:list={['gallery', layout]}>
+      {figures.map(({ src, width, height, alt, caption }, i) => (
+        <>
+          <figure>
+            <a href={withBase(src)} target="_blank" rel="noopener noreferrer" title="在新标签页查看原图">
+              <img src={withBase(src)} width={width} height={height} alt={alt}
+                loading={i === 0 || layout ? 'eager' : 'lazy'} decoding="async" />
+            </a>
+            <figcaption>{caption}</figcaption>
+          </figure>
+          {i === (layout ? figures.length - 1 : 0) && (
+            <section class="story">
+              <h2>{story.title}</h2>
+              <p>{story.text}</p>
+            </section>
+          )}
+        </>
+      ))}
+    </div>
+    <section>
+      <h2>技术实现</h2>
+      <p>{implementation}</p>
+    </section>
+
+    <nav aria-label="切换作品">
+      <a href={projectUrl(previous.slug)}>
+        <span>← 上一个作品</span>
+        {previous.title}
+      </a>
+      <a href={projectUrl(next.slug)}>
+        <span>下一个作品 →</span>
+        {next.title}
+      </a>
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .project {
+    width: min(100%, 860px);
+    margin: 0 auto;
+    padding: clamp(16px, 3vw, 40px) 0 56px;
+    --space: clamp(28px, 4vw, 42px);
+  }
+
+  header, section, nav {
+    width: min(100% - 24px, 740px);
+    margin-inline: auto;
+  }
+
+  .topline, .title, .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+
+  .topline {
+    justify-content: space-between;
+    margin-bottom: clamp(22px, 3vw, 34px);
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .topline span { font: 0.8rem var(--mono); }
+  h1, h2, p, figure, dd { margin: 0; }
+  h1 { font-size: clamp(1.8rem, 4.4vw, 2.75rem); line-height: 1.24; letter-spacing: -0.035em; }
+  h2 { margin-bottom: 10px; font-size: clamp(1.2rem, 2vw, 1.4rem); }
+  p { font-size: 1rem; color: var(--muted); line-height: 1.9; }
+  .intro { margin-top: 14px; font-size: clamp(1rem, 1.6vw, 1.1rem); text-wrap: balance; }
+  .title span {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: var(--radius);
+    padding: 3px 8px;
+    font-size: 0.78rem;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 22px;
+    margin: 20px 0 24px;
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  dt, small { color: var(--muted); }
+  dd { overflow-wrap: anywhere; }
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 42px;
+    padding: 8px 16px;
+    font-size: 0.89rem;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: calc(var(--radius) * 1.5);
+  }
+
+  .actions .primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .actions a:hover { text-decoration: none; border-color: var(--accent); background: var(--accent-soft); }
+  .actions .primary:hover { background: color-mix(in srgb, var(--accent) 84%, var(--text)); }
+
+  .gallery { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space) 24px; margin: var(--space) 0; }
+  .story { grid-column: 1 / -1; }
+  figure { min-width: 0; }
+  figure a { display: block; cursor: zoom-in; border-radius: calc(var(--radius) * 2); }
+  img {
+    width: 100%;
+    height: auto;
+    border-radius: inherit;
+    outline: 1px solid color-mix(in srgb, var(--text) 9%, transparent);
+    outline-offset: -1px;
+  }
+
+  figcaption {
+    margin: 12px auto 0;
+    max-width: 740px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .portraits, .stickers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portraits figure a { display: grid; place-items: center; aspect-ratio: 0.88; }
+  .portraits img { max-height: 100%; width: auto; min-height: 0; }
+  .stickers { max-width: 740px; margin-inline: auto; column-gap: 16px; }
+  .stickers figure a {
+    display: grid;
+    place-items: center;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    padding: clamp(14px, 4vw, 34px);
+  }
+  .stickers img { width: auto; height: clamp(90px, 22vw, 128px); object-fit: contain; }
+
+  nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: calc(var(--space) * 1.25);
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  nav a { font-weight: 600; overflow-wrap: anywhere; }
+  nav a:last-child { text-align: right; }
+  nav span { display: block; margin-bottom: 6px; color: var(--muted); font-size: 0.8rem; font-weight: 400; }
+  @media (max-width: 640px) {
+    .title { gap: 8px; }
+    h1 { font-size: clamp(1.35rem, 6.7vw, 1.8rem); }
+    .portraits { grid-template-columns: 1fr; }
+    .portraits figure a { aspect-ratio: auto; }
+    .portraits img { width: min(100%, 340px); }
+    .actions { gap: 10px; }
+    .actions a { padding: 8px 12px; gap: 6px; }
+    figcaption { padding-inline: 10px; text-align: left; text-wrap: pretty; }
+    .stickers figcaption { padding-inline: 0; }
+  }
+</style>

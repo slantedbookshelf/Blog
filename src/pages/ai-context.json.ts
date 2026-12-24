@@ -1,7 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { APIRoute } from 'astro';
 import { blogProfile } from '../data/profile';
-import { getPostSlug, withBase } from '../lib/site';
+import { getPostSlug, projectUrl, withBase } from '../lib/site';
 import type { BlogKnowledge, PracticeSummary } from '../lib/ai/types';
 
 function toPlainText(markdown = '') {
@@ -42,7 +42,10 @@ export const GET: APIRoute = async () => {
     .map((guide) => summarize(guide, guide.slug, `/practice/${guide.slug}/`));
 
   const knowledge: BlogKnowledge = {
-    profile: blogProfile,
+    profile: {
+      ...blogProfile,
+      projects: blogProfile.projects.map(project => ({ ...project, url: projectUrl(project.slug) }))
+    },
     posts,
     practice,
     generatedAt: new Date().toISOString()
