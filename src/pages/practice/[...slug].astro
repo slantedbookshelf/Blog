@@ -1,6 +1,7 @@
 ---
 import type { InferGetStaticPropsType } from 'astro';
 import { getCollection, render } from 'astro:content';
+import Hot100Solutions from '../../components/Hot100Solutions.astro';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import { formatDate, withBase } from '../../lib/site';
 
@@ -29,5 +30,7 @@ const { title, description, pubDate, tags } = guide.data;
     {tags.map((tag) => <span class="tag">#{tag}</span>)}
   </div>
 
-  <Content />
+  {guide.slug === 'hot_100' ? (
+    <Hot100Solutions><Content /></Hot100Solutions>
+  ) : <Content />}
 </ArticleLayout>

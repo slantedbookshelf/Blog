@@ -1,0 +1,200 @@
+<button type="button" class="reading-toggle" aria-label="沉浸阅读" aria-pressed="false" title="沉浸阅读">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path class="reading-expand" d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5" />
+    <path class="reading-collapse" d="M3 8h5V3M21 8h-5V3M8 21v-5H3M16 21v-5h5" />
+  </svg>
+  <span>沉浸阅读</span>
+</button>
+
+<script is:inline>
+  // Restore before the browser lays out the article or scrolls to a search result.
+  try {
+    if (localStorage.getItem('blog-reading-mode') === 'true') {
+      document.documentElement.setAttribute('data-reading-mode', '');
+    }
+  } catch {}
+</script>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.reading-toggle');
+  const prose = document.querySelector<HTMLElement>('.article--with-toc > .prose');
+
+  if (toggle && prose) {
+    const root = document.documentElement;
+    const sync = () => {
+      const reading = root.hasAttribute('data-reading-mode');
+      const label = reading ? '退出沉浸' : '沉浸阅读';
+      toggle.setAttribute('aria-pressed', String(reading));
+      toggle.setAttribute('aria-label', label);
+      toggle.title = reading ? '退出沉浸阅读 (Esc)' : label;
+      toggle.querySelector('span')!.textContent = label;
+    };
+
+    const switchMode = () => {
+      // Pin the visible paragraph when the text reflows or the mobile TOC disappears.
+      const anchor = window.scrollY > 48 ? Array.from(prose.children).find(element => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.height && bounds.bottom > 80 && bounds.top < innerHeight;
+      }) : undefined;
+      const top = anchor?.getBoundingClientRect().top;
+      const menu = document.querySelector<HTMLInputElement>('#nav-toggle');
+      if (menu) menu.checked = false;
+      const reading = root.toggleAttribute('data-reading-mode');
+      sync();
+      if (anchor && top !== undefined) {
+        window.scrollBy(0, anchor.getBoundingClientRect().top - top);
+      }
+      try {
+        localStorage.setItem('blog-reading-mode', String(reading));
+      } catch {
+        // Reading mode still works when browser storage is disabled.
+      }
+    };
+
+    sync();
+    toggle.addEventListener('click', switchMode);
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.repeat ||
+        !root.hasAttribute('data-reading-mode') || document.querySelector('dialog[open]')) return;
+      switchMode();
+    });
+  }
+</script>
+
+<style is:global>
+  .reading-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 2px 12px rgb(0 0 0 / 10%);
+    cursor: pointer;
+    font: 500 14px var(--sans);
+    white-space: nowrap;
+  }
+
+  .reading-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .reading-toggle[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--bg);
+    background: var(--accent);
+  }
+
+  .reading-toggle[aria-pressed='false'] .reading-collapse,
+  .reading-toggle[aria-pressed='true'] .reading-expand,
+  html[data-reading-mode] :is(.brand, .nav-links, .nav-toggle-label, .article-toc,
+    .ambient-backdrop, .kinetic-grid, .ai-chat, .envelope),
+  html[data-reading-mode] .article-header :is(.tag-row, .post-card__meta) {
+    display: none;
+  }
+
+  html[data-reading-mode] .article--with-toc {
+    display: block;
+  }
+
+  html[data-reading-mode] .article-layout--with-toc .post-nav {
+    margin-inline-start: 0;
+  }
+
+  html[data-reading-mode] .prose {
+    font-size: 1.05rem;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 901px) {
+    /* Keep the controls clear of the text, including wide code blocks and tables. */
+    html .page-shell .article-layout--with-toc {
+      margin-inline-end: max(124px, (100% - 1268px) / 2);
+    }
+
+    /* Blur on a separate layer so the header doesn't contain the fixed button. */
+    .site-header:has(.reading-toggle) {
+      backdrop-filter: none;
+    }
+
+    html:not([data-reading-mode]) .site-header:has(.reading-toggle)::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+    }
+
+    html:not([data-reading-mode]) .reading-toggle {
+      position: fixed;
+      bottom: 74px;
+      right: 18px;
+    }
+
+    html:not([data-reading-mode]) body:has(.ai-chat[data-open='true']) .reading-toggle { display: none; }
+
+    html[data-reading-mode] .site-header {
+      position: fixed;
+      inset: auto 18px 74px auto;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    html[data-reading-mode] .nav-shell {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      width: auto;
+    }
+
+    html[data-reading-mode] .nav-shell .search-trigger {
+      width: auto;
+      justify-content: center;
+      margin: 0;
+      min-height: 38px;
+      background: var(--surface);
+      box-shadow: 0 2px 12px rgb(0 0 0 / 10%);
+    }
+
+    html[data-reading-mode] .search-trigger .shortcut { display: none; }
+
+    html[data-reading-mode] .page-shell .article-layout--with-toc {
+      max-width: 1060px;
+      margin-inline: auto;
+      width: calc(100% - 256px);
+    }
+
+  }
+
+  @media (max-width: 900px) {
+    .reading-toggle { margin-right: 6px; box-shadow: none; }
+    html[data-reading-mode] .reading-toggle { margin-right: 0; }
+    html[data-reading-mode] .nav-shell { justify-content: center; }
+    html[data-reading-mode] .nav-shell .search-trigger span:first-of-type { display: inline; }
+    html[data-reading-mode] .nav-shell .search-trigger { margin-left: 0; width: auto; padding-inline: 12px; }
+  }
+
+  @media (max-width: 540px) {
+    html:not([data-reading-mode]) .reading-toggle { width: 38px; padding: 0; }
+    html:not([data-reading-mode]) .reading-toggle span { display: none; }
+  }
+
+  @media (max-width: 389px) {
+    html:not([data-reading-mode]) .nav-shell:has(.reading-toggle) .search-trigger {
+      width: 38px;
+      justify-content: center;
+      padding: 0;
+    }
+    html:not([data-reading-mode]) .nav-shell:has(.reading-toggle) .search-trigger span { display: none; }
+  }
+</style>

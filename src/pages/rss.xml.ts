@@ -1,6 +1,6 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
-import { SITE, getPostSlug } from '../lib/site';
+import { SITE, getPostSlug, withBase } from '../lib/site';
 
 function escapeXml(value: string) {
   return value
@@ -17,7 +17,7 @@ export const GET: APIRoute = async ({ site }) => {
     .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
 
   const items = posts.map((post) => {
-    const url = new URL(`/posts/${getPostSlug(post.id)}/`, baseUrl).toString();
+    const url = new URL(withBase(`/posts/${getPostSlug(post.id)}/`), baseUrl).toString();
     return `
       <item>
         <title>${escapeXml(post.data.title)}</title>

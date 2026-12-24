@@ -1,5 +1,5 @@
 ---
-title: "sql_50思路"
+title: "LeetCode SQL50"
 description: "个人总结的 LeetCode SQL 50 思路"
 pubDate: 2026-09-20
 tags: ["LeetCode", "SQL", "Database"]

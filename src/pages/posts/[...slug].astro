@@ -4,7 +4,10 @@ import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import { formatDate, getPostSlug, withBase } from '../../lib/site';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  // The interactive map owns its full-page route in distributed-transactions.astro.
+  const posts = await getCollection('posts', ({ id, data }) =>
+    !data.draft && getPostSlug(id) !== 'distributed-transactions'
+  );
 
   return posts.map((post) => ({
     params: { slug: getPostSlug(post.id) },

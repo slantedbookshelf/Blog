@@ -1,0 +1,122 @@
+[
+  {
+    "width": 320,
+    "link": [
+      178.171875,
+      350.796875,
+      113.828125,
+      44
+    ],
+    "overflow": 0,
+    "hit": true,
+    "tag": "<a class=\"film__play\" href=\"/Blog/brand-film/film.mp4\" aria-haspopup=\"dialog\" aria-controls=\"film-player\" data-astro-cid-jfynfaba=\"\"> <",
+    "loaded": [
+      "poster.webp"
+    ]
+  },
+  {
+    "width": 360,
+    "link": [
+      155.953125,
+      732.140625,
+      173.65625,
+      44
+    ],
+    "overflow": 0,
+    "hit": true,
+    "tag": "<a class=\"film__play\" href=\"/Blog/brand-film/film.mp4\" aria-haspopup=\"dialog\" aria-controls=\"film-player\" data-astro-cid-jfynfaba=\"\"> <",
+    "loaded": [
+      "poster.webp"
+    ]
+  },
+  {
+    "width": 390,
+    "link": [
+      184.15625,
+      776.265625,
+      173.65625,
+      44
+    ],
+    "overflow": 0,
+    "hit": true,
+    "tag": "<a class=\"film__play\" href=\"/Blog/brand-film/film.mp4\" aria-haspopup=\"dialog\" aria-controls=\"film-player\" data-astro-cid-jfynfaba=\"\"> <",
+    "loaded": [
+      "poster.webp"
+    ]
+  },
+  {
+    "width": 600,
+    "link": [
+      381.546875,
+      752.3125,
+      173.65625,
+      44
+    ],
+    "overflow": 0,
+    "hit": true,
+    "tag": "<a class=\"film__play\" href=\"/Blog/brand-film/film.mp4\" aria-haspopup=\"dialog\" aria-controls=\"film-player\" data-astro-cid-jfynfaba=\"\"> <",
+    "loaded": [
+      "poster.webp"
+    ]
+  },
+  {
+    "width": 768,
+    "link": [
+      49.1875,
+      909.703125,
+      182.65625,
+      44
+    ],
+    "overflow": 0,
+    "hit": true,
+    "tag": "<a class=\"film__play\" href=\"/Blog/brand-film/film.mp4\" aria-haspopup=\"dialog\" aria-controls=\"film-player\" data-astro-cid-jfynfaba=\"\"> <",
+    "loaded": [
+      "poster.webp"
+    ]
+  },
+  {
+    "width": 844,
+    "link": [
+      53,
+      256.515625,
+      182.65625,
+      44
+    ],
+    "overflow": 0,
+    "hit": true,
+    "tag": "<a class=\"film__play\" href=\"/Blog/brand-film/film.mp4\" aria-haspopup=\"dialog\" aria-controls=\"film-player\" data-astro-cid-jfynfaba=\"\"> <",
+    "loaded": [
+      "poster.webp"
+    ]
+  },
+  {
+    "width": 1024,
+    "link": [
+      46.796875,
+      630.765625,
+      182.65625,
+      44
+    ],
+    "overflow": 0,
+    "hit": true,
+    "tag": "<a class=\"film__play\" href=\"/Blog/brand-film/film.mp4\" aria-haspopup=\"dialog\" aria-controls=\"film-player\" data-astro-cid-jfynfaba=\"\"> <",
+    "loaded": [
+      "poster.webp"
+    ]
+  },
+  {
+    "width": 1440,
+    "link": [
+      74.796875,
+      745.640625,
+      182.65625,
+      44
+    ],
+    "overflow": 0,
+    "hit": true,
+    "tag": "<a class=\"film__play\" href=\"/Blog/brand-film/film.mp4\" aria-haspopup=\"dialog\" aria-controls=\"film-player\" data-astro-cid-jfynfaba=\"\"> <",
+    "loaded": [
+      "poster.webp"
+    ]
+  }
+]

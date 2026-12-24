@@ -1,0 +1,91 @@
+---
+import { getEntry, render } from 'astro:content';
+import ThemeToggle from '../../components/ThemeToggle.astro';
+import { SITE, withBase } from '../../lib/site';
+import '../../styles/distributedTransactions.css';
+
+const post = await getEntry('posts', 'distributed-transactions');
+if (!post || post.data.draft) return Astro.redirect(withBase('/blog/'));
+const { Content } = await render(post);
+const { title, description } = post.data;
+---
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{title} | {SITE.title}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="article" />
+  <link rel="icon" href={withBase('/favicon.svg')} />
+  <link rel="canonical" href={Astro.url.href} />
+  <script is:inline>
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
+    } catch { /* Keep the blog default if storage is unavailable. */ }
+  </script>
+</head>
+<body>
+<header class="header">
+  <div class="wrap">
+    <div class="flex intro">
+      <a href={withBase('/blog/')} class="tool back-link" aria-label="返回文章列表" data-icon="back">文章</a>
+      <h1 class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="#153a4c"/><path d="M12 13v7h16v7M20 20v-7M12 20v7" fill="none" stroke="#fcfcf9" stroke-width="1.9" stroke-linejoin="round"/><circle cx="20" cy="11" r="3.3" fill="#fdd598"/><circle cx="12" cy="11" r="3.3" fill="#7be1ce"/><circle cx="12" cy="29" r="3.3" fill="#e2f3ff"/><circle cx="28" cy="29" r="3.3" fill="#7be1ce"/></svg>分布式事务</h1>
+    </div>
+    <nav aria-label="学习方式">
+      <button class="tab" aria-pressed="true" aria-controls="map" data-icon="map">思维导图</button>
+      <button class="tab" aria-pressed="false" aria-controls="compare" data-icon="table">方案对比</button>
+      <button class="tab" aria-pressed="false" aria-controls="quiz" data-icon="quiz">情景自测</button>
+    </nav>
+    <div class="flex actions">
+      <a class="tool" href="https://javaguide.cn/distributed-system/distributed-transaction.html" target="_blank" rel="noopener" data-icon="external">原文</a>
+      <button class="tool" id="printBtn" data-icon="print">打印</button>
+      <ThemeToggle />
+    </div>
+  </div>
+</header>
+<noscript>
+  <style is:inline>main, .header nav, .actions button, #print { display:none !important }</style>
+  <article class="fallback wrap"><Content /></article>
+</noscript>
+<main>
+  <section class="mapSection" id="map" aria-label="分布式事务思维导图">
+    <div class="wrap">
+      <div class="mapTop flex">
+        <button type="button" class="case" data-node="-1" data-icon="basket"><strong>下单案例</strong>订单已创建，扣库存却超时了。下一步怎么办？<span data-icon="arrow"></span></button>
+        <span class="hint" data-icon="pointer">点击节点，查看原理和例子</span>
+      </div>
+      <div id="tree" class="diagram"></div>
+    </div>
+  </section>
+  <section id="compare" class="secondary wrap" aria-labelledby="compareTitle" hidden>
+    <div class="sectionHead">
+      <div><h2 id="compareTitle">八种方案怎么选？</h2><p>从左到右看提交时机、失败处理与代价。点击方案名可回顾细节。</p></div>
+      <button class="btn" data-node="16" data-icon="compass">选型思路</button>
+    </div>
+    <div id="comparison"></div>
+  </section>
+  <section id="quiz" class="secondary wrap" aria-labelledby="quizTitle" hidden>
+    <div class="sectionHead">
+      <div><h2 id="quizTitle">情景自测</h2><p>想一想哪些变更已经生效，再选出最合适的处理方式。</p></div>
+    </div>
+    <div id="qa"></div>
+  </section>
+</main>
+<footer class="source wrap">
+  <div>整理自 <a href="https://javaguide.cn/distributed-system/distributed-transaction.html" target="_blank" rel="noopener">JavaGuide《分布式事务解决方案详解》</a> · Guide</div>
+  <div class="flex" id="sources"></div>
+</footer>
+<dialog id="reader" aria-labelledby="noteTitle">
+  <div class="dialogHeader"><div class="flex" id="chapter"></div><button type="button" class="close" autofocus aria-label="关闭" data-icon="close"></button></div>
+  <article class="note" id="note"></article>
+  <div class="end" id="pager"></div>
+</dialog>
+<div id="print"></div>
+<script>
+  import '../../scripts/distributedTransactions.js';
+</script>
+</body>
+</html>

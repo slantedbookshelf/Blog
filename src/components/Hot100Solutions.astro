@@ -1,0 +1,82 @@
+<section data-hot-100-solutions data-language="java" aria-label="Hot 100 题解">
+  <div class="solution-languages" role="group" aria-label="题解语言" hidden>
+    <span>题解语言</span>
+    <button type="button" data-language="java" aria-pressed="true">Java</button>
+    <button type="button" data-language="python" aria-pressed="false">Python</button>
+  </div>
+  <slot />
+</section>
+
+<style>
+  .solution-languages {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    margin-inline-start: auto;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .solution-languages[hidden] {
+    display: none;
+  }
+
+  .solution-languages span {
+    margin-inline: 6px;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .solution-languages button {
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.85rem;
+  }
+
+  .solution-languages button:hover {
+    color: var(--text);
+  }
+
+  .solution-languages button[aria-pressed="true"] {
+    border-color: var(--border-strong);
+    background: var(--surface-soft);
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  [data-hot-100-solutions][data-language="java"] :global(:is(pre[data-language="python"], .code-block:has(> pre[data-language="python"]))),
+  [data-hot-100-solutions][data-language="python"] :global(:is(pre[data-language="java"], .code-block:has(> pre[data-language="java"]))) {
+    display: none;
+  }
+</style>
+
+<script>
+  const solutions = document.querySelector<HTMLElement>('[data-hot-100-solutions]');
+  const toolbar = solutions?.querySelector<HTMLElement>('.solution-languages');
+
+  if (solutions && toolbar) {
+    const buttons = toolbar.querySelectorAll<HTMLButtonElement>('button[data-language]');
+    toolbar.hidden = false;
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const language = button.dataset.language;
+        if (solutions.dataset.language === language) return;
+
+        solutions.dataset.language = language;
+        buttons.forEach((option) => {
+          option.setAttribute('aria-pressed', String(option === button));
+        });
+      });
+    });
+  }
+</script>

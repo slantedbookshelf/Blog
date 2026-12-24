@@ -1,0 +1,11 @@
+.deps/
+.voice/
+.preview/
+__pycache__/
+raw/*.mp4
+raw/*.mov
+raw/*.txt
+final/*.mp4
+final/*.webm
+final/*.webp
+final/*.vtt

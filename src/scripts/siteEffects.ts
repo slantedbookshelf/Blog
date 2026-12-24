@@ -30,6 +30,7 @@ function initHeaderState() {
 
   window.addEventListener('scroll', requestUpdate, { passive: true });
   window.addEventListener('resize', requestUpdate, { passive: true });
+  if (progress) new ResizeObserver(requestUpdate).observe(document.body);
   update();
 }
 
@@ -121,7 +122,7 @@ function initCodeBlocks() {
 function getCodeLanguage(pre: HTMLPreElement, code: HTMLElement | null) {
   const className = `${pre.className} ${code?.className ?? ''}`;
   const match = className.match(/language-([a-z0-9-]+)/i);
-  return match?.[1]?.toUpperCase() ?? 'CODE';
+  return (match?.[1] ?? pre.dataset.language)?.toUpperCase() ?? 'CODE';
 }
 
 function initProblemIndexScroll() {

@@ -154,7 +154,16 @@ export function initGlyphBackground() {
     gl.viewport(0,0,canvas.width,canvas.height); gl.uniform1i(u('atlas'),0); gl.uniform2f(u('size'),canvas.width,canvas.height); gl.uniform2f(u('cell'),cellWidth,cellHeight); gl.uniform1f(u('dpr'),dpr); gl.uniform1f(u('count'),chars.length); gl.uniform1f(u('time'),now/1000); gl.uniform1f(u('rest'),.025); gl.uniform1f(u('haze'),.18); gl.uniform1f(u('hoverInk'),.75); gl.uniform1f(u('activity'),Math.exp(-(now-last)/900)); gl.uniform2f(u('drift'),-30*now/1000,12*now/1000); gl.uniform3fv(u('color'),color); gl.uniform3fv(u('accent'),color); gl.uniform4fv(u('waves'),waveData); gl.uniform4fv(u('trail'),trailData); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES,0,3);
   }
   function tick(now:number) { frame=0; draw(now); if(!document.hidden && !reduce.matches) frame=requestAnimationFrame(tick); }
-  function start() { if(!frame && !document.hidden && !reduce.matches) frame=requestAnimationFrame(tick); else draw(performance.now()); }
+  function start() {
+    if (document.documentElement.hasAttribute('data-reading-mode')) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      return;
+    }
+    if (!frame && !document.hidden && !reduce.matches) frame = requestAnimationFrame(tick);
+    else draw(performance.now());
+  }
+  new MutationObserver(start).observe(document.documentElement, { attributes: true, attributeFilter: ['data-reading-mode'] });
   window.addEventListener('resize',resize,{passive:true});
   window.addEventListener('pointermove',e=>{if(reduce.matches)return; const now=performance.now(); const prev=trail[trail.length-1]; if(prev&&Math.hypot(e.clientX-prev.x,e.clientY-prev.y)<18)return; trail.push({x:e.clientX,y:e.clientY,t:now}); if(trail.length>12)trail.shift();last=now;},{passive:true});
   window.addEventListener('pointerdown',e=>{if(reduce.matches)return; const t=performance.now(),kind=1+Math.floor(Math.random()*2),phase=Math.random()*Math.PI*2; waves.push({x:e.clientX,y:e.clientY,t,kind,phase,strength:1},{x:e.clientX,y:e.clientY,t:t+300,kind,phase,strength:.55}); while(waves.length>12)waves.shift();},{passive:true});

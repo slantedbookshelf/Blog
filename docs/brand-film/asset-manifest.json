@@ -1,0 +1,224 @@
+{
+  "title": "A WORLD BETWEEN PAGES",
+  "author": "SlantedBookshelf",
+  "fps": 24,
+  "format": "16:9",
+  "method": "ImageGen stills, layered compositing and projected paper geometry. No generative video API.",
+  "reference": [
+    "reference/bible.png",
+    "reference/windows.png"
+  ],
+  "shots": [
+    {
+      "id": "01",
+      "start": 0,
+      "end": 6,
+      "keyframe": "keyframes/01.png",
+      "cleanPlate": null,
+      "renderedShot": "raw/01.mp4"
+    },
+    {
+      "id": "02",
+      "start": 6,
+      "end": 13,
+      "keyframe": "keyframes/02.png",
+      "cleanPlate": "keyframes/02-clean.png",
+      "renderedShot": "raw/02.mp4"
+    },
+    {
+      "id": "03",
+      "start": 13,
+      "end": 20,
+      "keyframe": "keyframes/03.png",
+      "cleanPlate": "keyframes/03-clean.png",
+      "renderedShot": "raw/03.mp4"
+    },
+    {
+      "id": "04",
+      "start": 20,
+      "end": 28,
+      "keyframe": "keyframes/04.png",
+      "cleanPlate": null,
+      "renderedShot": "raw/04.mp4"
+    },
+    {
+      "id": "05",
+      "start": 28,
+      "end": 36,
+      "keyframe": "keyframes/05.png",
+      "cleanPlate": "keyframes/05-clean.png",
+      "renderedShot": "raw/05.mp4"
+    },
+    {
+      "id": "06",
+      "start": 36,
+      "end": 44,
+      "keyframe": "keyframes/06.png",
+      "cleanPlate": "keyframes/06-clean.png",
+      "renderedShot": "raw/06.mp4"
+    },
+    {
+      "id": "07",
+      "start": 44,
+      "end": 52,
+      "keyframe": "keyframes/07.png",
+      "cleanPlate": null,
+      "renderedShot": "raw/07.mp4"
+    },
+    {
+      "id": "08",
+      "start": 52,
+      "end": 60,
+      "keyframe": "keyframes/08.png",
+      "cleanPlate": null,
+      "renderedShot": "raw/08.mp4"
+    }
+  ],
+  "audio": [
+    {
+      "file": "audio/foley.wav",
+      "channels": 2,
+      "bits": 16
+    },
+    {
+      "file": "audio/mix.wav",
+      "channels": 2,
+      "bits": 24
+    },
+    {
+      "file": "audio/score.wav",
+      "channels": 2,
+      "bits": 16
+    },
+    {
+      "file": "audio/voiceover.wav",
+      "channels": 1,
+      "bits": 16
+    }
+  ],
+  "subtitles": "audio/zh-CN.vtt",
+  "cues": 10,
+  "poster": "final/poster.webp",
+  "homepage": "public/brand-film/",
+  "exports": {
+    "final/film.mp4": {
+      "codec": "h264",
+      "pixels": [
+        1920,
+        1080
+      ],
+      "seconds": 60.0,
+      "frames": 1440,
+      "fps": 24,
+      "audio": "AAC stereo 48 kHz",
+      "bytes": 45109003,
+      "hash": "07b9e05781fb574550f562984575571d05347ae6062558bbf4cfe2b76c616acd"
+    },
+    "public/brand-film/film.mp4": {
+      "codec": "h264",
+      "pixels": [
+        1920,
+        1080
+      ],
+      "seconds": 60.0,
+      "frames": 1440,
+      "fps": 24,
+      "audio": "AAC stereo 48 kHz",
+      "bytes": 23631673,
+      "hash": "1ff714f004d50d7647a18d1684732617897fb374e254483a95e3d53c04ebccc1"
+    },
+    "public/brand-film/teaser.mp4": {
+      "codec": "h264",
+      "pixels": [
+        960,
+        540
+      ],
+      "seconds": 15.0,
+      "frames": 360,
+      "fps": 24,
+      "audio": null,
+      "bytes": 1653726,
+      "hash": "6bd75255674b36999928ef3a58106e0b9941e545daf761226913f747fd416b77"
+    },
+    "public/brand-film/teaser.webm": {
+      "codec": "vp9",
+      "pixels": [
+        960,
+        540
+      ],
+      "seconds": 15.0,
+      "frames": 360,
+      "fps": 24,
+      "audio": null,
+      "bytes": 1560488,
+      "hash": "186b6c4abc71a843c867f3ef617cdf7ca3693ff83302d7857908685e9d6d3245"
+    }
+  },
+  "review": "contact-sheet.jpg",
+  "largestFrameDifferencesMAEAndTime": [
+    [
+      52.34,
+      13.0
+    ],
+    [
+      38.12,
+      6.0
+    ],
+    [
+      32.02,
+      52.0
+    ],
+    [
+      26.94,
+      10.667
+    ],
+    [
+      22.6,
+      27.458
+    ],
+    [
+      22.31,
+      27.5
+    ],
+    [
+      21.89,
+      27.417
+    ],
+    [
+      21.71,
+      27.542
+    ],
+    [
+      21.38,
+      27.375
+    ],
+    [
+      21.28,
+      27.333
+    ],
+    [
+      20.91,
+      27.583
+    ],
+    [
+      20.88,
+      27.292
+    ],
+    [
+      20.36,
+      27.625
+    ],
+    [
+      19.72,
+      27.25
+    ],
+    [
+      19.4,
+      27.667
+    ],
+    [
+      19.05,
+      27.208
+    ]
+  ]
+}

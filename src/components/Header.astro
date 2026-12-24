@@ -1,5 +1,7 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
+import DocumentSearch from './DocumentSearch.astro';
+import ReadingMode from './ReadingMode.astro';
 import { SITE, withBase } from '../lib/site';
 
 const navItems = [
@@ -12,9 +14,10 @@ const navItems = [
 ];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const basePath = withBase('/').replace(/\/$/, '');
+const isPost = path.startsWith(`${basePath}/posts/`);
 const isActive = (href: string) => {
   const destination = withBase(href).replace(/\/$/, '') || '/';
-  return href === '/' ? path === destination : path === destination || path.startsWith(`${destination}/`) || (href === '/blog/' && path.startsWith(`${basePath}/posts/`));
+  return href === '/' ? path === destination : path === destination || path.startsWith(`${destination}/`) || (href === '/blog/' && isPost);
 };
 ---
 
@@ -24,6 +27,9 @@ const isActive = (href: string) => {
       <span class="brand-mark" aria-hidden="true">谢</span>
       <span>{SITE.title}</span>
     </a>
+
+    {(isActive('/') || isActive('/blog/')) && <DocumentSearch />}
+    {isPost && <ReadingMode />}
 
     <input class="nav-toggle" id="nav-toggle" type="checkbox" aria-label="打开导航" />
     <label class="nav-toggle-label" for="nav-toggle" aria-hidden="true">

@@ -1,0 +1,58 @@
+{
+  "desktop": {
+    "requests": [
+      "http://127.0.0.1:4379/Blog/brand-film/poster.webp",
+      "http://127.0.0.1:4379/Blog/brand-film/teaser.webm",
+      "http://127.0.0.1:4379/Blog/brand-film/zh-CN.vtt",
+      "http://127.0.0.1:4379/Blog/brand-film/film.mp4"
+    ],
+    "errors": [],
+    "before_play": [
+      "http://127.0.0.1:4379/Blog/brand-film/poster.webp",
+      "http://127.0.0.1:4379/Blog/brand-film/teaser.webm"
+    ]
+  },
+  "mobile": {
+    "requests": [
+      "http://127.0.0.1:4379/Blog/brand-film/poster.webp",
+      "http://127.0.0.1:4379/Blog/brand-film/teaser.webm",
+      "http://127.0.0.1:4379/Blog/brand-film/teaser.mp4",
+      "http://127.0.0.1:4379/Blog/brand-film/zh-CN.vtt",
+      "http://127.0.0.1:4379/Blog/brand-film/film.mp4"
+    ],
+    "errors": [],
+    "before_play": [
+      "http://127.0.0.1:4379/Blog/brand-film/poster.webp",
+      "http://127.0.0.1:4379/Blog/brand-film/teaser.webm",
+      "http://127.0.0.1:4379/Blog/brand-film/teaser.mp4"
+    ]
+  },
+  "reduced": {
+    "requests": [
+      "http://127.0.0.1:4379/Blog/brand-film/poster.webp",
+      "http://127.0.0.1:4379/Blog/brand-film/teaser.webm",
+      "http://127.0.0.1:4379/Blog/brand-film/zh-CN.vtt",
+      "http://127.0.0.1:4379/Blog/brand-film/film.mp4"
+    ],
+    "errors": [],
+    "before_play": [
+      "http://127.0.0.1:4379/Blog/brand-film/poster.webp",
+      "http://127.0.0.1:4379/Blog/brand-film/teaser.webm"
+    ]
+  },
+  "failure": {
+    "requests": [
+      "http://127.0.0.1:4379/Blog/brand-film/poster.webp",
+      "http://127.0.0.1:4379/Blog/brand-film/teaser.webm",
+      "http://127.0.0.1:4379/Blog/brand-film/teaser.mp4",
+      "http://127.0.0.1:4379/Blog/brand-film/zh-CN.vtt",
+      "http://127.0.0.1:4379/Blog/brand-film/film.mp4"
+    ],
+    "errors": [],
+    "before_play": [
+      "http://127.0.0.1:4379/Blog/brand-film/poster.webp",
+      "http://127.0.0.1:4379/Blog/brand-film/teaser.webm",
+      "http://127.0.0.1:4379/Blog/brand-film/teaser.mp4"
+    ]
+  }
+}
